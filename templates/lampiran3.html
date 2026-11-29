@@ -1260,10 +1260,24 @@ const namaFail = nama
     .replace(/\s+/g, "_");
 
 // Ambil sesi pengisian
-const sesiFail = sesi.replace(/\s+/g, "_");
+const sesiFail = sesi
+    .trim()
+    .replace(/\s+/g, "_");
 
-// Nama fail PDF automatik
-const namaPDF = `${namaFail}_${sesiFail}.pdf`;
+// Dapatkan tarikh dan masa semasa
+const sekarang = new Date();
+
+const tarikhMasa =
+    sekarang.getFullYear() +
+    String(sekarang.getMonth() + 1).padStart(2, "0") +
+    String(sekarang.getDate()).padStart(2, "0") +
+    "_" +
+    String(sekarang.getHours()).padStart(2, "0") +
+    String(sekarang.getMinutes()).padStart(2, "0") +
+    String(sekarang.getSeconds()).padStart(2, "0");
+
+// Bina nama fail unik
+const namaPDF = `${namaFail}_${sesiFail}_${tarikhMasa}.pdf`;
 
 // Muat turun PDF
 doc.save(namaPDF);
