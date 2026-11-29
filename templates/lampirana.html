@@ -1037,7 +1037,37 @@ year: 'numeric'
 
 doc.text("Tarikh: " + tarikh, 14, 280);
 // ================= SAVE =================
-doc.save("Lampiran_A_PBD.pdf");
+// ================= SAVE PDF =================
+
+// Bersihkan nama guru
+const namaFail = nama
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "_");
+
+// Bersihkan sesi pengisian
+const sesiFail = sesi
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "_");
+
+// Tarikh dan masa semasa
+const sekarang = new Date();
+
+const tarikhMasa =
+    sekarang.getFullYear() +
+    String(sekarang.getMonth() + 1).padStart(2, "0") +
+    String(sekarang.getDate()).padStart(2, "0") +
+    "_" +
+    String(sekarang.getHours()).padStart(2, "0") +
+    String(sekarang.getMinutes()).padStart(2, "0") +
+    String(sekarang.getSeconds()).padStart(2, "0");
+
+// Nama fail PDF unik
+const namaPDF = `Lampiran_A_${namaFail}_${sesiFail}_${tarikhMasa}.pdf`;
+
+// Muat turun PDF
+doc.save(namaPDF);
 
 }
 
