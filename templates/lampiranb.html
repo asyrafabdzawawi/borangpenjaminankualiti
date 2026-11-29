@@ -923,26 +923,57 @@ window.scrollTo({top:0,behavior:"smooth"});
 
 async function generatePDF(){
 
-const form = document.querySelector("form");
+    const form = document.querySelector("form");
 
-fetch(form.action, {
-    method: "POST",
-    body: new FormData(form)
-})
-.then(res => res.text())
-.then(() => {
+    // Semak ruangan wajib
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
 
-    alert("Rekod berjaya dihantar!\n\nTekan OK untuk memuat turun borang PDF.");
-    generatePDFOnly();
-    setTimeout(() => {
-        window.location.href = "https://borangpenjaminankualiti-production.up.railway.app/";
-    }, 2000);
+    const button = document.querySelector(
+        'button[onclick="generatePDF()"]'
+    );
 
-})
-.catch(() => {
-    alert("Data gagal dihantar!");
-});
+    try {
 
+        button.disabled = true;
+        button.innerText = "Sedang Menghantar...";
+
+        // Hantar data ke Railway
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form)
+        });
+
+        if (!response.ok) {
+            throw new Error("Penghantaran gagal");
+        }
+
+        // Maklumkan penghantaran berjaya
+        alert(
+            "Rekod berjaya dihantar!\n\n" +
+            "Tekan OK untuk memuat turun borang PDF."
+        );
+
+        // Jana PDF
+        generatePDFOnly();
+
+        // Kembali ke laman utama
+        setTimeout(() => {
+            window.location.href =
+            "https://borangpenjaminankualiti-production.up.railway.app/";
+        }, 3000);
+
+    } catch (error) {
+
+        alert("Data gagal dihantar! Sila cuba sekali lagi.");
+
+        button.disabled = false;
+        button.innerText = "Hantar Borang";
+
+        console.error(error);
+    }
 }
 async function generatePDFOnly(){
 
@@ -1147,8 +1178,33 @@ year: 'numeric'
 
 doc.text("Tarikh: " + tarikh, 14, 280);
 // ================= SAVE =================
-doc.save("Lampiran_B_PBD.pdf");
+// ================= SAVE PDF =================
 
+const namaFail = nama
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "_");
+
+const sesiFail = sesi
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "_");
+
+const sekarang = new Date();
+
+const tarikhMasa =
+    sekarang.getFullYear() +
+    String(sekarang.getMonth() + 1).padStart(2, "0") +
+    String(sekarang.getDate()).padStart(2, "0") +
+    "_" +
+    String(sekarang.getHours()).padStart(2, "0") +
+    String(sekarang.getMinutes()).padStart(2, "0") +
+    String(sekarang.getSeconds()).padStart(2, "0");
+
+const namaPDF =
+    `Lampiran_B_${namaFail}_${sesiFail}_${tarikhMasa}.pdf`;
+
+doc.save(namaPDF);
 }
 
 </script>
