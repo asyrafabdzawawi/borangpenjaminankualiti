@@ -1252,7 +1252,21 @@ year: 'numeric'
 
 doc.text("Tarikh: " + tarikh, 14, 280);
 // ================= SAVE =================
-doc.save("Lampiran_C_PBD.pdf");
+
+// Ambil nama guru
+const namaFail = nama
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "_");
+
+// Ambil sesi pengisian
+const sesiFail = sesi.replace(/\s+/g, "_");
+
+// Nama fail PDF automatik
+const namaPDF = `${namaFail}_${sesiFail}.pdf`;
+
+// Muat turun PDF
+doc.save(namaPDF);
 
 }
 
